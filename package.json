@@ -1,0 +1,9 @@
+{
+  "name": "ha-one-global-material-mm-v1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "22.x"},
+  "scripts": {"test": "node --test", "dev": "node local-server.js"},
+  "dependencies": {"google-auth-library": "^9.15.1"}
+}
