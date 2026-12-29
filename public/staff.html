@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HA ONE GLOBAL | Material Staff</title>
+<link rel="stylesheet" href="/staff.css">
+<script defer src="/staff.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="header">
+    <div class="brand"><span class="mark">HA</span><div><strong>HA ONE GLOBAL</strong><small>Material Management V1</small></div></div>
+    <span class="pill"><i></i> Pilot mode</span>
+  </header>
+  <div id="loading" class="status" role="status">Menyemak sesi…</div>
+  <section class="login-layout" id="login" hidden>
+    <div class="intro">
+      <div class="eyebrow">STAFF ACCESS</div>
+      <h1>Satu akaun.<br><span>Tiga department.</span></h1>
+      <p>Log masuk dengan akaun Production V5 untuk mengesahkan akses Material Management.</p>
+      <div class="departments">
+        <div><span class="dept-icon">P</span><strong>Purchasing</strong></div>
+        <div><span class="dept-icon">R</span><strong>Raw Material</strong></div>
+        <div><span class="dept-icon">W</span><strong>Packaging</strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Log masuk staff</h2>
+      <p class="muted">Untuk ujian admin sahaja.</p>
+      <form id="form">
+        <label for="username">Username V5</label>
+        <input id="username" autocomplete="username" maxlength="100" required placeholder="Username staff">
+        <label for="password">Password V5</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Masukkan password">
+        <label for="token">Admin test token</label>
+        <input id="token" type="password" autocomplete="off" required placeholder="MM_TEST_TOKEN">
+        <p class="hint">Token ini hanya untuk admin semasa pilot, bukan untuk dikongsi kepada staff.</p>
+        <button class="primary" type="submit" id="submit">Log masuk →</button>
+      </form>
+    </div>
+  </section>
+  <section id="workspace" hidden>
+    <div class="workspace-top">
+      <div><div class="eyebrow">AKSES DISAHKAN</div><h1>Selamat datang, <span id="name"></span></h1><p class="muted" id="userid"></p></div>
+      <button class="secondary" id="logout" type="button">Log keluar</button>
+    </div>
+    <div class="notice"><strong>Read-only pilot</strong><p>Login dan role telah disahkan. Fungsi ordering serta stock movement akan dibina dalam fasa seterusnya.</p></div>
+    <h2>Akses department</h2>
+    <div class="role-grid" id="roles"></div>
+  </section>
+  <div class="status" id="message" role="status" aria-live="polite" hidden></div>
+  <footer><span>Material MM V1 · MP04-B</span><a href="/">Admin: database connection test</a></footer>
+</main>
+</body>
+</html>
