@@ -25,7 +25,7 @@ function showUser(user){
   const badge=document.createElement('span');badge.className='allowed';badge.textContent='Akses diluluskan';
   const h=document.createElement('h3');h.textContent=labels[role][0];
   const p=document.createElement('p');p.textContent=labels[role][1];
-  card.append(badge,h,p);$('roles').append(card);
+  card.append(badge,h,p);if(role==='PURCHASING'||role==='ADMIN'){const link=document.createElement('a');link.href='/purchasing.html';link.className='portal-link';link.textContent=role==='ADMIN'?'Buka Purchasing pilot':'Buka Purchasing Portal';card.append(link);}$('roles').append(card);
  }
  message('');
 }

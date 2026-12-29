@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ms">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HA ONE GLOBAL | Purchasing</title><link rel="stylesheet" href="/purchasing.css"><script defer src="/purchasing-ui.js"></script></head>
+<body>
+<header class="top"><a class="brand" href="/staff.html"><span class="logo">HA</span><span><strong>HA ONE GLOBAL</strong><small>Material Management</small></span></a><div class="top-right"><span class="pilot"><i></i> Staging</span><a href="/staff.html" class="back">Staff portal</a></div></header>
+<main>
+<section class="pagehead"><div><p class="eyebrow">PURCHASING / BUY PORTAL</p><h1>Purchase management</h1><p id="who" class="muted">Memuatkan akses…</p></div><button id="refresh" class="secondary" type="button">Refresh data</button></section>
+<div id="message" class="notice" role="status" aria-live="polite">Menyemak akses dan membaca katalog…</div>
+<div id="login-required" hidden><a class="button" href="/staff.html">Log masuk Staff Portal</a></div>
+<div id="content" hidden>
+<section class="metrics" aria-label="Ringkasan purchasing">
+  <article><span>Material</span><strong id="total-material">—</strong><small id="dept-count"></small></article>
+  <article><span>Supplier</span><strong id="total-supplier">—</strong><small id="mapping-count"></small></article>
+  <article><span>Stock direkod</span><strong id="stock-recorded">—</strong><small id="stock-unknown"></small></article>
+  <article><span>Low stock</span><strong id="low-stock">—</strong><small id="low-note"></small></article>
+</section>
+<div class="stage-note"><strong>Staging · Semakan data</strong><span id="stage-note">Baki yang belum disahkan tidak dianggap kosong. Draf tidak dihantar kepada supplier atau warehouse.</span></div>
+<div class="layout">
+<section class="panel inventory">
+  <div class="section-head"><div><h2>Katalog & stok</h2><p class="muted">Cari material dan pilih item untuk draf.</p></div><span id="inventory-count" class="tag"></span></div>
+  <div class="filters"><label class="search"><span>Cari material</span><input id="search" placeholder="Nama material atau ID…" type="search"></label><label><span>Department</span><select id="department"><option value="">Semua</option><option value="RAW_MATERIAL">Raw material</option><option value="PACKAGING">Packaging</option></select></label><label><span>Stock status</span><select id="stock-filter"><option value="">Semua</option><option value="UNKNOWN">Belum disahkan</option><option value="LOW">Low stock</option><option value="OK">OK</option><option value="NO_MINIMUM">Tiada minimum</option></select></label></div>
+  <div class="table-wrap"><table><thead><tr><th>Material / department</th><th>Available</th><th>Minimum</th><th>Pending PO</th><th></th></tr></thead><tbody id="materials"></tbody></table></div>
+  <div class="pager"><button type="button" class="secondary" id="prev">Sebelum</button><span id="page"></span><button type="button" class="secondary" id="next">Seterusnya</button></div>
+</section>
+<section class="panel builder">
+ <div class="section-head"><div><h2>Bina draf PO</h2><p class="muted">Supplier → item → kuantiti.</p></div><span class="tag amber">Draf sahaja</span></div>
+ <form id="draft-form">
+ <label>Supplier<select id="supplier" required><option value="">Pilih supplier</option></select></label>
+ <div id="supplier-status" class="hint"></div>
+ <label>Material terpilih<input id="selected-item" placeholder="Pilih item dalam katalog" readonly required></label>
+ <div id="selection-info" class="hint"></div>
+ <label id="mapping-label" hidden>Unit pembekal<select id="mapping"></select></label>
+ <div class="pair"><label>Kuantiti<input id="quantity" type="number" inputmode="decimal" min="0.000001" step="any" max="1000000000" required placeholder="0"></label><label>Unit pesanan<input id="unit" maxlength="24" required placeholder="Contoh: PCS"></label></div>
+ <div id="conversion-info" class="hint"></div>
+ <button id="add" class="primary" type="submit" disabled>Tambah item</button>
+ </form>
+ <div class="draft-section"><h3>Item draf <span id="line-count" class="tag">0</span></h3><div id="draft-lines" class="draft-lines"><p class="muted">Belum ada item.</p></div></div>
+ <div class="pair"><label>Tarikh diperlukan<input id="required-date" type="date"></label><label>Anggaran waktu (MY)<input id="required-time" type="time"></label></div>
+ <label>Catatan<textarea id="remarks" rows="2" maxlength="300" placeholder="Maklumat penghantaran jika ada"></textarea></label>
+ <div class="draft-error" id="draft-message" role="status" aria-live="polite"></div>
+ <div class="pair actions"><button id="clear" class="secondary" type="button" disabled>Kosongkan</button><button id="download" class="primary" type="button" disabled>Download draf</button></div>
+ <p class="hint">Draf disimpan sementara dalam halaman ini. Download untuk simpan salinan. Tiada PO rasmi atau notification dicipta.</p>
+</section>
+</div>
+<section class="panel orders">
+ <div class="section-head"><div><h2>Rekod purchase order</h2><p class="muted">PO dalam sistem Material dan jadual ketibaan berasingan daripada sejarah import.</p></div><span id="po-count" class="tag"></span></div>
+ <div class="table-wrap"><table><thead><tr><th>PO / tarikh</th><th>Supplier</th><th>Status</th><th>Item</th><th>ETA (MY)</th></tr></thead><tbody id="orders"></tbody></table></div>
+ <h3 id="history-heading">Sejarah PO — import</h3>
+ <div class="table-wrap"><table><thead><tr><th>No. PO</th><th>Tarikh</th><th>Supplier</th><th>Status asal</th></tr></thead><tbody id="history"></tbody></table></div>
+ <p class="hint">Rekod sejarah tidak dikira sebagai pesanan aktif atau bukti penerimaan.</p>
+</section>
+</div>
+<footer>HA ONE GLOBAL · Material MM V1 · MP05-A <span id="updated"></span></footer>
+</main></body></html>
