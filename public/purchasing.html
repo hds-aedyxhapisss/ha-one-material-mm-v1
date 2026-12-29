@@ -15,7 +15,7 @@
   <article><span>Stock direkod</span><strong id="stock-recorded">—</strong><small id="stock-unknown"></small></article>
   <article><span>Low stock</span><strong id="low-stock">—</strong><small id="low-note"></small></article>
 </section>
-<div class="stage-note"><strong>Staging · Semakan data</strong><span id="stage-note">Baki yang belum disahkan tidak dianggap kosong. Draf tidak dihantar kepada supplier atau warehouse.</span></div>
+<div class="stage-note"><strong>Staging · Semakan data</strong><span id="stage-note">Baki yang belum disahkan tidak dianggap kosong. PO ujian tidak dihantar kepada supplier atau warehouse.</span></div>
 <div class="layout">
 <section class="panel inventory">
   <div class="section-head"><div><h2>Katalog & stok</h2><p class="muted">Cari material dan pilih item untuk draf.</p></div><span id="inventory-count" class="tag"></span></div>
@@ -24,7 +24,7 @@
   <div class="pager"><button type="button" class="secondary" id="prev">Sebelum</button><span id="page"></span><button type="button" class="secondary" id="next">Seterusnya</button></div>
 </section>
 <section class="panel builder">
- <div class="section-head"><div><h2>Bina draf PO</h2><p class="muted">Supplier → item → kuantiti.</p></div><span class="tag amber">Draf sahaja</span></div>
+ <div class="section-head"><div><h2>Bina draf PO</h2><p class="muted">Supplier → item → kuantiti.</p></div><span class="tag amber">Staging only</span></div>
  <form id="draft-form">
  <label>Supplier<select id="supplier" required><option value="">Pilih supplier</option></select></label>
  <div id="supplier-status" class="hint"></div>
@@ -40,7 +40,15 @@
  <label>Catatan<textarea id="remarks" rows="2" maxlength="300" placeholder="Maklumat penghantaran jika ada"></textarea></label>
  <div class="draft-error" id="draft-message" role="status" aria-live="polite"></div>
  <div class="pair actions"><button id="clear" class="secondary" type="button" disabled>Kosongkan</button><button id="download" class="primary" type="button" disabled>Download draf</button></div>
- <p class="hint">Draf disimpan sementara dalam halaman ini. Download untuk simpan salinan. Tiada PO rasmi atau notification dicipta.</p>
+ <p class="hint">Draf disimpan sementara sehingga disimpan sebagai ujian. Tiada pesanan dihantar kepada supplier.</p>
+ <section class="save-panel">
+  <h3>Simpan PO ujian ke database</h3>
+  <p class="hint">Packaging sahaja. Nombor daripada sistem pembelian sedia ada menggunakan prefix TEST- untuk membezakan rekod ujian.</p>
+  <label>Nombor PO ujian<input id="po-number" placeholder="TEST-PO…" maxlength="64" autocomplete="off"></label>
+  <label class="confirm"><input id="confirm-staging" type="checkbox"> Saya sahkan ini PO ujian Packaging, bukan pesanan sebenar.</label>
+  <button class="primary" type="button" id="save-po" disabled>Simpan PO staging</button>
+  <p class="hint" id="save-hint">Akses Purchasing diperlukan untuk simpan.</p>
+ </section>
 </section>
 </div>
 <section class="panel orders">

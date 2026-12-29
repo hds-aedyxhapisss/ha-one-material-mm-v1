@@ -12,7 +12,7 @@ form.addEventListener('submit',async e=>{
   status(data.success?'Connected':'Schema review',data.success?'ok':'warn');
   message.textContent=data.success?'Connection and schema checks passed. Read-only mode.':'Google connection works; review schema/configuration before proceeding.';
   metric('Database tabs',data.actualTabs+' / '+data.expectedTabs);metric('Headers verified',data.checkedMachineHeaders+' / '+data.expectedMachineHeaders);metric('Mode',data.mode);
-  for(const [key,name] of [['materialCandidates','Material candidates'],['supplierCandidates','Supplier candidates'],['openingReview','Opening review records'],['historicalPO','Historic PO'],['dailyMatchReview','Packaging review records'],['activePORecords','Active PO records']])metric(name,data.counts?.[key]);
+  for(const [key,name] of [['materialCandidates','Material candidates'],['supplierCandidates','Supplier candidates'],['openingReview','Opening review records'],['historicalPO','Historic PO'],['dailyMatchReview','Packaging review records'],['activePORecords','Active PO records'],['stagingPORecords','Staging test PO']])metric(name,data.counts?.[key]);
   if(data.missingTabs?.length)issues.append(textElement('div','Missing tabs: '+data.missingTabs.join(', '),'issue'));
   for(const warning of data.warnings||[])issues.append(textElement('div',warning,'issue'));
   for(const h of data.headerIssues||[])issues.append(textElement('div',h.tab+': '+h.mismatches.map(x=>x.column+' → '+x.expected).join('; '),'issue'));
