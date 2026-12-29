@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {generateKeyPairSync} from 'node:crypto';
+const privateKey=generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}}).privateKey;
 import {makeHandler,getConfig,diagnose,checkAdminToken} from '../lib/connection.js';
 import {REQUIRED_HEADERS,GUIDE_TABS} from '../lib/schema.js';
-const token='T'.repeat(64),env={MM_TEST_TOKEN:token,MATERIAL_SHEET_ID:'1lJD8NHv-DQEcvoV9Zqwl08Ut8ya0emSTA3_KCJ6uO7U',GOOGLE_CLIENT_EMAIL:'example@project.iam.gserviceaccount.com',GOOGLE_PRIVATE_KEY:'-----BEGIN PRIVATE KEY-----\\nMOCK\\n-----END PRIVATE KEY-----'};
+const token='T'.repeat(64),env={MM_TEST_TOKEN:token,MATERIAL_SHEET_ID:'1lJD8NHv-DQEcvoV9Zqwl08Ut8ya0emSTA3_KCJ6uO7U',GOOGLE_CLIENT_EMAIL:'example@project.iam.gserviceaccount.com',GOOGLE_PRIVATE_KEY:privateKey.replace(/\n/g,'\\n')};
 const request=(secret=token,method='GET')=>new Request('http://localhost/api/db-test',{method,headers:{Authorization:'Bearer '+secret}});
 const all=[...GUIDE_TABS,...Object.keys(REQUIRED_HEADERS)];
 function mockGet({missing=[],badHeader=null,live='FALSE'}={}){
@@ -32,3 +34,27 @@ test('POST cannot write',async()=>{const h=makeHandler({env,getFactory:async()=>
 test('missing sheet and renamed header detected, missing count unknown',async()=>{const d=await diagnose(mockGet({missing:['SUPPLIER_MASTER'],badHeader:'MATERIAL_MASTER'}));assert.equal(d.success,false);assert.equal(d.connected,true);assert.ok(d.missingTabs.includes('SUPPLIER_MASTER'));assert.equal(d.counts.supplierCandidates,null);assert.equal(d.headerIssues[0].mismatches[0].expected,'material_id')});
 test('LIVE_ENABLED true requires review',async()=>{const d=await diagnose(mockGet({live:'TRUE'}));assert.equal(d.success,false);assert.equal(d.warnings.length,1)});
 test('literal escaped newline key normalized',()=>assert.ok(getConfig(env).key.includes('\n')));
+
+const account={type:'service_account',project_id:'ha-one-global-production',client_email:'json-account@example.iam.gserviceaccount.com',private_key:privateKey};
+const base64=Buffer.from(JSON.stringify(account)).toString('base64');
+test('original service account JSON Base64 overrides stale separate credentials',()=>{
+ const c=getConfig({...env,GOOGLE_SERVICE_ACCOUNT_JSON_B64:base64,GOOGLE_PRIVATE_KEY:'stale',GOOGLE_CLIENT_EMAIL:'stale'});
+ assert.equal(c.email,account.client_email);assert.equal(c.key,privateKey.trim());assert.equal(c.sheetId,env.MATERIAL_SHEET_ID);
+});
+test('raw service account JSON also supported',()=>{
+ const c=getConfig({...env,GOOGLE_SERVICE_ACCOUNT_JSON:JSON.stringify(account)});
+ assert.equal(c.email,account.client_email);assert.equal(c.key,privateKey.trim());
+});
+test('malformed credentials fail without leaking secret',async()=>{
+ const secret='not-a-valid-secret';
+ const r=await makeHandler({env:{...env,GOOGLE_SERVICE_ACCOUNT_JSON_B64:secret},getFactory:async()=>{throw Error('should not call')}})(request());
+ const d=await r.json();assert.equal(d.code,'SERVICE_ACCOUNT_JSON_INVALID');assert.ok(!JSON.stringify(d).includes(secret));
+});
+test('markers with invalid key body fail before Google call',async()=>{
+ const r=await makeHandler({env:{...env,GOOGLE_PRIVATE_KEY:'-----BEGIN PRIVATE KEY-----\nBAD\n-----END PRIVATE KEY-----'},getFactory:async()=>{throw Error('should not call')}})(request());
+ assert.equal((await r.json()).code,'PRIVATE_KEY_INVALID');
+});
+test('base64 credentials work through authenticated read-only handler',async()=>{
+ const r=await makeHandler({env:{...env,GOOGLE_SERVICE_ACCOUNT_JSON_B64:base64,GOOGLE_PRIVATE_KEY:''},getFactory:async c=>{assert.equal(c.email,account.client_email);return mockGet()}})(request());
+ const d=await r.json();assert.equal(d.success,true);assert.equal(d.status,'SCHEMA_OK');assert.ok(!JSON.stringify(d).includes(base64));
+});
