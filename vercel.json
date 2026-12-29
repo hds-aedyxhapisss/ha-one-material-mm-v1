@@ -10,6 +10,9 @@
     },
     "api/purchasing.js": {
       "maxDuration": 30
+    },
+    "api/po-staging.js": {
+      "maxDuration": 60
     }
   },
   "headers": [
