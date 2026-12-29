@@ -58,3 +58,13 @@ test('base64 credentials work through authenticated read-only handler',async()=>
  const r=await makeHandler({env:{...env,GOOGLE_SERVICE_ACCOUNT_JSON_B64:base64,GOOGLE_PRIVATE_KEY:''},getFactory:async c=>{assert.equal(c.email,account.client_email);return mockGet()}})(request());
  const d=await r.json();assert.equal(d.success,true);assert.equal(d.status,'SCHEMA_OK');assert.ok(!JSON.stringify(d).includes(base64));
 });
+
+test('staging records never counted as active PO',async()=>{
+ const base=mockGet();const get=async(path,params)=>{
+   const body=await base(path,params);if(path==='/values:batchGet'){
+    const i=params.filter(x=>x[0]==='ranges').findIndex(x=>x[1]==="'PO_HEADER'!A2:H");
+    if(i>=0)body.valueRanges[i]={values:[['PO-STG','TEST-A','','','','','NOT_REQUIRED','STAGING_TEST'],['PO-1','A','','','','','','ORDERED']]};
+   }return body;
+ };
+ const d=await diagnose(get);assert.equal(d.counts.stagingPORecords,1);assert.equal(d.counts.activePORecords,1);assert.equal(d.counts.poHeaderRecords,2);
+});
